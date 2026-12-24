@@ -113,13 +113,15 @@ class _BrushHistoryEntry {
 }
 
 class BgRemoverImageNotifier extends StateNotifier<BgRemoverImageState> {
-  final BgRemoverAiEngine _aiEngine = BgRemoverAiEngine();
+  final BgRemoverAiEngine _aiEngine;
   bool _modelLoaded = false;
 
   final List<_BrushHistoryEntry> _undoHistory = [];
   final List<_BrushHistoryEntry> _redoHistory = [];
 
-  BgRemoverImageNotifier() : super(const BgRemoverImageState()) {
+  BgRemoverImageNotifier({BgRemoverAiEngine? aiEngine})
+      : _aiEngine = aiEngine ?? BgRemoverAiEngine(),
+        super(const BgRemoverImageState()) {
     Future<void>.delayed(const Duration(milliseconds: 250), _loadModel);
   }
 
