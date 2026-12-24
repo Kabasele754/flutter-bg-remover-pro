@@ -1,30 +1,31 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:bg_remover_app/features/bg_remover/providers/image_provider.dart';
+import 'package:bg_remover_app/features/bg_remover/services/ai_engine.dart';
+import 'package:bg_remover_app/main.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:bg_remover_app/main.dart';
+/// Stands in for the real engine, whose native library only exists on a device.
+class _FakeAiEngine extends BgRemoverAiEngine {
+  @override
+  Future<void> initialize() async {}
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('The home screen offers the three ways to start', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bgRemoverImageProvider.overrideWith(
+            (ref) => BgRemoverImageNotifier(aiEngine: _FakeAiEngine()),
+          ),
+        ],
+        child: const ExampleApp(),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Single Image'), findsOneWidget);
+    expect(find.text('Batch Process'), findsOneWidget);
+    expect(find.text('Take Photo'), findsOneWidget);
   });
 }
